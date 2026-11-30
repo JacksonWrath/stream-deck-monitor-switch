@@ -22,6 +22,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.p
 
 Choose any preset name using letters, numbers, hyphens, or underscores, starting with a letter or number. Add `-Preview` to check the targets without sending a switch command. Presets live in `Presets/` and the latest run writes to `Last switch.txt`. Learn a preset again if you replace a monitor or change its connection. If you are upgrading from the old `DockInputs.json` format, capture both presets once.
 
+The ASUS ROG Swift OLED PG32UCWM was tested with a dock over USB-C. The monitor reported DDC/CI input code `0x1A` (26).
+
 ## Optional Windows shortcuts
 
 ```powershell
