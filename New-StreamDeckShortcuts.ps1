@@ -20,9 +20,15 @@ $shortcuts = @(
         WindowStyle = 7
     }
     @{
+        Name = 'Learn Windows Inputs'
+        PowerShellOptions = '-NoProfile -NoExit'
+        ScriptOptions = '-Destination Windows -Learn'
+        WindowStyle = 1
+    }
+    @{
         Name = 'Learn Dock Inputs'
         PowerShellOptions = '-NoProfile -NoExit'
-        ScriptOptions = '-Destination LearnDock -DelaySeconds 30'
+        ScriptOptions = '-Destination Dock -Learn -DelaySeconds 30'
         WindowStyle = 1
     }
 )

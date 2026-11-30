@@ -1,30 +1,33 @@
-# Stream Deck Monitor Switch
+# Monitor Input Switch
 
-Switch two monitors between a Windows desktop and a Thunderbolt dock using DDC/CI. The Stream Deck launches Windows PowerShell on the desktop, which sends the input commands over the desktop's display connections.
+Switch monitor inputs on Windows using DDC/CI. Learn a preset by selecting the input on each monitor and saving the current selection. The script records inputs by Windows display ID, so monitors can use different input codes and can share a model name.
 
-The script is configured for an ASUS VG27A and an ASUS ROG Swift PG32UCWM connected to the desktop over DisplayPort. Both monitors must have DDC/CI enabled and accept commands from the desktop connection while the dock is selected. To use other monitors, update their hardware-ID patterns and model names in `Switch-MonitorInputs.ps1`, along with the desktop input value if needed.
+Enable DDC/CI on the monitors and run the script on the PC sending the commands. Each monitor must accept commands over that PC's video connection when you want to switch it. Learning skips displays that cannot report an input. Use extended desktop mode if Windows is mirroring the displays.
 
-## Set up
+## Learn and switch
 
-1. Open a PowerShell prompt in the repository and generate the Windows shortcuts.
-
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\New-StreamDeckShortcuts.ps1
-   ```
-
-2. Add two **System → Open** actions in Stream Deck. Set their **App / File** fields to `Shortcuts\Switch to Windows.lnk` and `Shortcuts\Switch to Dock.lnk`.
-3. Double-click `Shortcuts\Learn Dock Inputs.lnk`. During the 30-second countdown, select the dock on both monitors. The script reads the active input on each and saves the values to `DockInputs.json`.
-4. Wait for the countdown to finish, then press **Switch to Windows**. Check that the setup window says **Dock inputs saved**, close it, and test both buttons.
-
-Both switching shortcuts request a hidden PowerShell window and exit after the script finishes. A brief console flash is possible. Check `Last switch.txt` for the status of the most recent run.
-
-Run the shortcut generator again if you move the repository, then update the paths in Stream Deck. The generated shortcuts, learned inputs, and status log are local to each setup and ignored by Git.
-
-## Preview a command
-
-Run either command from the repository to check the targets without switching monitor inputs. The dock preview uses your learned settings.
+Run these commands from a PowerShell prompt in the repository. Select the Windows input on each monitor before learning the first preset. When the second command starts its countdown, select the dock input on each monitor and wait for the capture.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Windows -Preview
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Dock -Preview
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Windows -Learn
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Dock -Learn -DelaySeconds 30
 ```
+
+Apply a preset with the same destination name.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Windows
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Switch-MonitorInputs.ps1 -Destination Dock
+```
+
+Choose any preset name using letters, numbers, hyphens, or underscores, starting with a letter or number. Add `-Preview` to check the targets without sending a switch command. Presets live in `Presets/` and the latest run writes to `Last switch.txt`. Learn a preset again if you replace a monitor or change its connection. If you are upgrading from the old `DockInputs.json` format, capture both presets once.
+
+## Optional Windows shortcuts
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\New-StreamDeckShortcuts.ps1
+```
+
+Use the shortcuts directly, or assign the two switching shortcuts to **System → Open** keys in Stream Deck. They launch PowerShell hidden and exit when the script finishes. Windows may show a brief console flash at startup. The learning shortcuts use a visible console to show the capture result.
+
+The generated shortcuts, presets, and status log are ignored by Git. If you move the repository, regenerate the shortcuts and update any saved paths to them.
