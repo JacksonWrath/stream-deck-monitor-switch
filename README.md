@@ -24,12 +24,25 @@ Choose any preset name using letters, numbers, hyphens, or underscores, starting
 
 The ASUS ROG Swift OLED PG32UCWM was tested with a dock over USB-C. The monitor reported DDC/CI input code `0x1A` (26).
 
+## Set brightness
+
+List the connected monitors that report DDC/CI brightness, then use the listed `Id` to set a level from 0 to 100 percent.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ".\Set-MonitorBrightness.ps1 -List | Format-List Name,Level,Id"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Set-MonitorBrightness.ps1 -MonitorId '<Id from the list>' -Level 40
+```
+
+Brightness uses the same Windows display IDs as the learned input presets. The list also includes newly connected displays that support brightness. The ASUS VG27AQ appears as **VG27A** and uses the standard DDC/CI brightness control.
+
 ## Optional Windows shortcuts
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\New-StreamDeckShortcuts.ps1
 ```
 
-Use the shortcuts directly, or assign the two switching shortcuts to **System → Open** keys in Stream Deck. They launch PowerShell hidden and exit when the script finishes. Windows may show a brief console flash at startup. The learning shortcuts use a visible console to show the capture result.
+Answer **y** or **yes** to generate brightness shortcuts. Enter the numbers of the monitors you want, such as **2** or **1,2**. Enter comma-separated brightness levels, or press Enter for **20,40,60,80,100**. The generator creates one shortcut per selected monitor and level.
+
+Use the shortcuts directly, or assign the switching and brightness shortcuts to **System → Open** keys in Stream Deck. They launch PowerShell hidden and exit when the script finishes. Windows may show a brief console flash at startup. The learning shortcuts use a visible console to show the capture result.
 
 The generated shortcuts, presets, and status log are ignored by Git. If you move the repository, regenerate the shortcuts and update any saved paths to them.

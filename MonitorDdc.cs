@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 public sealed class DdcMonitor : IDisposable
 {
     private const byte InputSelect = 0x60;
+    private const byte Brightness = 0x10;
     private const uint GetMonitorInterfaceName = 1;
     private readonly IntPtr handle;
 
@@ -49,15 +50,36 @@ public sealed class DdcMonitor : IDisposable
 
     public uint? ReadInput()
     {
-        uint input;
-        if (GetVCPFeatureAndVCPFeatureReply(handle, InputSelect, IntPtr.Zero, out input, IntPtr.Zero))
-            return input;
-        return null;
+        uint maximum;
+        return ReadFeature(InputSelect, out maximum);
     }
 
     public string SetInput(uint input)
     {
-        if (SetVCPFeature(handle, InputSelect, input))
+        return SetFeature(InputSelect, input);
+    }
+
+    public uint? ReadBrightness(out uint maximum)
+    {
+        return ReadFeature(Brightness, out maximum);
+    }
+
+    public string SetBrightness(uint value)
+    {
+        return SetFeature(Brightness, value);
+    }
+
+    private uint? ReadFeature(byte code, out uint maximum)
+    {
+        uint current;
+        if (GetVCPFeatureAndVCPFeatureReply(handle, code, IntPtr.Zero, out current, out maximum))
+            return current;
+        return null;
+    }
+
+    private string SetFeature(byte code, uint value)
+    {
+        if (SetVCPFeature(handle, code, value))
             return null;
         return String.Format("DDC write failed (0x{0:X8})", Marshal.GetLastWin32Error());
     }
@@ -116,7 +138,7 @@ public sealed class DdcMonitor : IDisposable
     [DllImport("dxva2.dll")]
     private static extern bool DestroyPhysicalMonitor(IntPtr monitor);
     [DllImport("dxva2.dll")]
-    private static extern bool GetVCPFeatureAndVCPFeatureReply(IntPtr monitor, byte code, IntPtr type, out uint input, IntPtr maximum);
+    private static extern bool GetVCPFeatureAndVCPFeatureReply(IntPtr monitor, byte code, IntPtr type, out uint current, out uint maximum);
     [DllImport("dxva2.dll", SetLastError = true)]
     private static extern bool SetVCPFeature(IntPtr monitor, byte code, uint input);
 }
